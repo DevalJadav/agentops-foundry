@@ -1,33 +1,63 @@
 {
-  "total_cases": 15,
-  "passed_cases": 15,
+  "total_cases": 20,
+  "passed_cases": 20,
   "pass_rate_pct": 100.0,
-  "avg_latency_ms": 1761.06,
+  "avg_latency_ms": 1268.77,
   "total_cost_usd": 0.0,
   "subsystem_summary": {
     "Router & MCP Hub": {
       "passed": 3,
       "total": 3,
       "pass_rate_pct": 100.0,
-      "avg_latency_ms": 6.08
+      "avg_latency_ms": 4.89
     },
     "Code-Fix Agent": {
       "passed": 5,
       "total": 5,
       "pass_rate_pct": 100.0,
-      "avg_latency_ms": 5080.39
+      "avg_latency_ms": 4765.24
     },
     "Deep Research Agent": {
       "passed": 4,
       "total": 4,
       "pass_rate_pct": 100.0,
-      "avg_latency_ms": 70.37
+      "avg_latency_ms": 71.53
     },
     "Data Analyst Agent": {
       "passed": 3,
       "total": 3,
       "pass_rate_pct": 100.0,
-      "avg_latency_ms": 238.09
+      "avg_latency_ms": 187.35
+    },
+    "SecOps Sentinel": {
+      "passed": 1,
+      "total": 1,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 2.85
+    },
+    "Contract Redliner": {
+      "passed": 1,
+      "total": 1,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 1.27
+    },
+    "SRE Commander": {
+      "passed": 1,
+      "total": 1,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 171.83
+    },
+    "FinOps Arbitrage": {
+      "passed": 1,
+      "total": 1,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 223.9
+    },
+    "Swarm Autopilot": {
+      "passed": 1,
+      "total": 1,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 286.42
     }
   },
   "cases": [
@@ -36,7 +66,7 @@
       "subsystem": "Router & MCP Hub",
       "description": "Low-complexity prompt routes to local-free-fast at $0.00",
       "passed": true,
-      "latency_ms": 0.29,
+      "latency_ms": 0.3,
       "cost_usd": 0.0,
       "details": "provider=local-free-fast, complexity=LOW"
     },
@@ -45,25 +75,25 @@
       "subsystem": "Router & MCP Hub",
       "description": "Primary failure triggers automatic zero-cost fallback chain",
       "passed": true,
-      "latency_ms": 0.05,
+      "latency_ms": 0.06,
       "cost_usd": 0.0,
       "details": "fallback=True, selected=local-free-fast"
     },
     {
       "case_id": "MCP-01",
       "subsystem": "Router & MCP Hub",
-      "description": "FastMCP hub registers 6 tools and AST detector flags bugs",
+      "description": "FastMCP hub registers 10 tools and AST detector flags bugs",
       "passed": true,
-      "latency_ms": 17.89,
+      "latency_ms": 14.3,
       "cost_usd": 0.0,
-      "details": "tools=6, bugs=3"
+      "details": "tools=10, bugs=3"
     },
     {
       "case_id": "FIX-01",
       "subsystem": "Code-Fix Agent",
       "description": "Autonomous AST+pytest repair on `discount_calculator`",
       "passed": true,
-      "latency_ms": 7364.61,
+      "latency_ms": 5581.45,
       "cost_usd": 0.0,
       "details": "passed=True, iterations=2"
     },
@@ -72,7 +102,7 @@
       "subsystem": "Code-Fix Agent",
       "description": "Autonomous AST+pytest repair on `token_bucket`",
       "passed": true,
-      "latency_ms": 5313.32,
+      "latency_ms": 5511.84,
       "cost_usd": 0.0,
       "details": "passed=True, iterations=2"
     },
@@ -81,7 +111,7 @@
       "subsystem": "Code-Fix Agent",
       "description": "Autonomous AST+pytest repair on `json_sanitizer`",
       "passed": true,
-      "latency_ms": 3565.09,
+      "latency_ms": 3553.18,
       "cost_usd": 0.0,
       "details": "passed=True, iterations=1"
     },
@@ -90,7 +120,7 @@
       "subsystem": "Code-Fix Agent",
       "description": "Autonomous AST+pytest repair on `retry_backoff`",
       "passed": true,
-      "latency_ms": 3652.36,
+      "latency_ms": 3572.78,
       "cost_usd": 0.0,
       "details": "passed=True, iterations=1"
     },
@@ -99,7 +129,7 @@
       "subsystem": "Code-Fix Agent",
       "description": "Autonomous AST+pytest repair on `metric_aggregator`",
       "passed": true,
-      "latency_ms": 5506.55,
+      "latency_ms": 5606.97,
       "cost_usd": 0.0,
       "details": "passed=True, iterations=2"
     },
@@ -108,7 +138,7 @@
       "subsystem": "Deep Research Agent",
       "description": "Research + critic (without hallucination injection)",
       "passed": true,
-      "latency_ms": 70.64,
+      "latency_ms": 72.41,
       "cost_usd": 0.0,
       "details": "grounding=1.00, revisions=1, rejected_pruned=0"
     },
@@ -117,7 +147,7 @@
       "subsystem": "Deep Research Agent",
       "description": "Research + critic (with hallucination injection)",
       "passed": true,
-      "latency_ms": 70.41,
+      "latency_ms": 71.25,
       "cost_usd": 0.0,
       "details": "grounding=1.00, revisions=2, rejected_pruned=1"
     },
@@ -126,7 +156,7 @@
       "subsystem": "Deep Research Agent",
       "description": "Research + critic (without hallucination injection)",
       "passed": true,
-      "latency_ms": 69.86,
+      "latency_ms": 70.86,
       "cost_usd": 0.0,
       "details": "grounding=1.00, revisions=1, rejected_pruned=0"
     },
@@ -135,7 +165,7 @@
       "subsystem": "Deep Research Agent",
       "description": "Research + critic (with hallucination injection)",
       "passed": true,
-      "latency_ms": 70.56,
+      "latency_ms": 71.59,
       "cost_usd": 0.0,
       "details": "grounding=1.00, revisions=2, rejected_pruned=1"
     },
@@ -144,7 +174,7 @@
       "subsystem": "Data Analyst Agent",
       "description": "SQL traceback self-healing & chart: Compare average agent latency and total toke",
       "passed": true,
-      "latency_ms": 280.49,
+      "latency_ms": 211.81,
       "cost_usd": 0.0,
       "details": "attempts=3, healed=True, rows=4"
     },
@@ -153,7 +183,7 @@
       "subsystem": "Data Analyst Agent",
       "description": "SQL traceback self-healing & chart: Show deployment uptime and error rate across",
       "passed": true,
-      "latency_ms": 217.97,
+      "latency_ms": 183.64,
       "cost_usd": 0.0,
       "details": "attempts=2, healed=True, rows=5"
     },
@@ -162,9 +192,54 @@
       "subsystem": "Data Analyst Agent",
       "description": "SQL traceback self-healing & chart: Analyze incident count and average MTTR minu",
       "passed": true,
-      "latency_ms": 215.82,
+      "latency_ms": 166.6,
       "cost_usd": 0.0,
       "details": "attempts=2, healed=True, rows=3"
+    },
+    {
+      "case_id": "SEC-01",
+      "subsystem": "SecOps Sentinel",
+      "description": "OWASP CWE scan detects & auto-patches secrets/SQLi/CMDi",
+      "passed": true,
+      "latency_ms": 2.85,
+      "cost_usd": 0.0,
+      "details": "score=22->100, fixed=3"
+    },
+    {
+      "case_id": "LEG-01",
+      "subsystem": "Contract Redliner",
+      "description": "B2B contract review flags predatory clauses & drafts counter-redlines",
+      "passed": true,
+      "latency_ms": 1.27,
+      "cost_usd": 0.0,
+      "details": "risk=72 (CRITICAL), redlines=3"
+    },
+    {
+      "case_id": "SRE-01",
+      "subsystem": "SRE Commander",
+      "description": "Correlates incident logs into root cause chart & kubectl/SQL runbooks",
+      "passed": true,
+      "latency_ms": 171.83,
+      "cost_usd": 0.0,
+      "details": "root_cause=Database connection pool saturation, cmds=3"
+    },
+    {
+      "case_id": "FIN-01",
+      "subsystem": "FinOps Arbitrage",
+      "description": "Simulates 3-tier zero-COGS LLM arbitrage & generates CFO proposal",
+      "passed": true,
+      "latency_ms": 223.9,
+      "cost_usd": 0.0,
+      "details": "annual_savings=$46,368.00, reduction=92.0%"
+    },
+    {
+      "case_id": "SWM-01",
+      "subsystem": "Swarm Autopilot",
+      "description": "Coordinates 5-agent DAG mission & emits verified HTML5 dossier",
+      "passed": true,
+      "latency_ms": 286.42,
+      "cost_usd": 0.0,
+      "details": "stages=5, sec=100, grd=1.0"
     }
   ]
 }

@@ -15,22 +15,44 @@ from fastapi.responses import HTMLResponse
 from agentops_foundry.agents.code_fix import CodeFixAgent
 from agentops_foundry.agents.data_analyst import DataAnalystAgent
 from agentops_foundry.agents.deep_research import DeepResearchAgent
+from agentops_foundry.agents.enterprise import (
+    ContractRedlineAgent,
+    FinOpsArbitrageAgent,
+    NexusSwarmOrchestrator,
+    SecOpsSentinelAgent,
+    SREIncidentAgent,
+)
 from agentops_foundry.billing import SaaSBillingEngine
-from agentops_foundry.mcp_hub.server import get_registered_tools_metadata, mcp
+from agentops_foundry.mcp_hub.server import (
+    get_registered_tools_metadata,
+    invoke_registered_tool,
+    mcp,
+)
 from agentops_foundry.models import (
     CheckoutRequest,
     CodeFixRequest,
     CodeFixResult,
+    ContractRedlineRequest,
+    ContractRedlineResult,
     CustomCitationAuditRequest,
     CustomCodeDoctorRequest,
     CustomCSVReportRequest,
     CustomCSVReportResult,
     DataAnalysisRequest,
     DataAnalysisResult,
+    FinOpsArbitrageRequest,
+    FinOpsArbitrageResult,
+    MCPToolInvokeRequest,
     ResearchReportResult,
     ResearchRequest,
     RouteRequest,
     RoutingDecision,
+    SecOpsScanRequest,
+    SecOpsScanResult,
+    SREIncidentRequest,
+    SREIncidentResult,
+    SwarmAutopilotRequest,
+    SwarmAutopilotResult,
     TenantAccount,
     WebhookUpgradeRequest,
 )
@@ -53,9 +75,9 @@ def _resolve_reports_dir() -> Path:
 
 
 app = FastAPI(
-    title="AgentOps Cloud — Commercial Multi-Agent SaaS API",
-    version="0.2.0",
-    description="Commercial SaaS API & Web Studio with zero-COGS local/BYOK execution, billing metering, and FastMCP Hub.",
+    title="AgentOps Sovereign OS — Commercial Multi-Agent SaaS API",
+    version="0.3.0",
+    description="Commercial SaaS OS with 8 Autonomous Enterprise Agents, 5-Agent Swarm Autopilot, BYOK Zero-COGS Routing, and 10-Tool FastMCP Hub.",
 )
 
 _reports_dir = _resolve_reports_dir()
@@ -64,6 +86,11 @@ _router = MultiProviderRouter()
 _code_fix_agent = CodeFixAgent(_router)
 _research_agent = DeepResearchAgent(_router)
 _data_analyst_agent = DataAnalystAgent(_router)
+_secops_agent = SecOpsSentinelAgent(_router)
+_contract_agent = ContractRedlineAgent(_router)
+_sre_agent = SREIncidentAgent(_router)
+_finops_agent = FinOpsArbitrageAgent(_router)
+_swarm_orchestrator = NexusSwarmOrchestrator(_router)
 _metrics_store: dict[str, Any] = {
     "total_requests": 0,
     "total_cost_usd": 0.0,
@@ -72,6 +99,11 @@ _metrics_store: dict[str, Any] = {
         "CODE_FIX": 0,
         "DEEP_RESEARCH": 0,
         "DATA_ANALYST": 0,
+        "SECOPS_SENTINEL": 0,
+        "CONTRACT_REDLINE": 0,
+        "SRE_INCIDENT": 0,
+        "FINOPS_ARBITRAGE": 0,
+        "SWARM_AUTOPILOT": 0,
     },
 }
 
@@ -82,7 +114,8 @@ def _record_metrics(decision: RoutingDecision) -> None:
         _metrics_store["total_commercial_saved_usd"] + decision.cost_saved_usd,
         5,
     )
-    _metrics_store["by_domain"][decision.domain.value] += 1
+    dom = decision.domain.value
+    _metrics_store["by_domain"][dom] = _metrics_store["by_domain"].get(dom, 0) + 1
 
 
 def _authorize_and_charge(api_key: str, feature: str, byok_provider: str | None = None) -> TenantAccount:
@@ -203,6 +236,71 @@ def studio_code_doctor(request: CustomCodeDoctorRequest) -> CodeFixResult:
     return result
 
 
+@app.post("/studio/secops-audit", response_model=SecOpsScanResult)
+def studio_secops_audit(
+    request: SecOpsScanRequest,
+    background_tasks: BackgroundTasks,
+) -> SecOpsScanResult:
+    tenant = _authorize_and_charge(request.api_key, "secops_audit", request.byok_provider)
+    result = _secops_agent.run(request, reports_dir=_reports_dir)
+    result.tenant = tenant
+    _record_metrics(result.routing)
+    background_tasks.add_task(_sync_file_to_drive, result.soc2_certificate_path)
+    return result
+
+
+@app.post("/studio/contract-redline", response_model=ContractRedlineResult)
+def studio_contract_redline(
+    request: ContractRedlineRequest,
+    background_tasks: BackgroundTasks,
+) -> ContractRedlineResult:
+    tenant = _authorize_and_charge(request.api_key, "contract_redline", request.byok_provider)
+    result = _contract_agent.run(request, reports_dir=_reports_dir)
+    result.tenant = tenant
+    _record_metrics(result.routing)
+    background_tasks.add_task(_sync_file_to_drive, result.html_dossier_path)
+    return result
+
+
+@app.post("/studio/sre-incident", response_model=SREIncidentResult)
+def studio_sre_incident(
+    request: SREIncidentRequest,
+    background_tasks: BackgroundTasks,
+) -> SREIncidentResult:
+    tenant = _authorize_and_charge(request.api_key, "sre_incident", request.byok_provider)
+    result = _sre_agent.run(request, reports_dir=_reports_dir)
+    result.tenant = tenant
+    _record_metrics(result.routing)
+    background_tasks.add_task(_sync_file_to_drive, result.postmortem_html_path)
+    return result
+
+
+@app.post("/studio/finops-arbitrage", response_model=FinOpsArbitrageResult)
+def studio_finops_arbitrage(
+    request: FinOpsArbitrageRequest,
+    background_tasks: BackgroundTasks,
+) -> FinOpsArbitrageResult:
+    tenant = _authorize_and_charge(request.api_key, "finops_arbitrage", request.byok_provider)
+    result = _finops_agent.run(request, reports_dir=_reports_dir)
+    result.tenant = tenant
+    _record_metrics(result.routing)
+    background_tasks.add_task(_sync_file_to_drive, result.cfo_proposal_path)
+    return result
+
+
+@app.post("/studio/swarm-autopilot", response_model=SwarmAutopilotResult)
+def studio_swarm_autopilot(
+    request: SwarmAutopilotRequest,
+    background_tasks: BackgroundTasks,
+) -> SwarmAutopilotResult:
+    tenant = _authorize_and_charge(request.api_key, "swarm_autopilot", request.byok_provider)
+    result = _swarm_orchestrator.run(request, reports_dir=_reports_dir)
+    result.tenant = tenant
+    _record_metrics(result.routing)
+    background_tasks.add_task(_sync_file_to_drive, result.executive_dossier_path)
+    return result
+
+
 @app.post("/route", response_model=RoutingDecision)
 def route_task(request: RouteRequest) -> RoutingDecision:
     decision = _router.route(
@@ -246,6 +344,17 @@ async def list_mcp_tools() -> dict[str, Any]:
             for t in tools
         ]
     return {"server": mcp.name, "tool_count": len(meta), "tools": meta}
+
+
+@app.post("/mcp/invoke")
+def invoke_mcp_tool(request: MCPToolInvokeRequest) -> dict[str, Any]:
+    try:
+        output = invoke_registered_tool(request.tool_name, request.arguments)
+        return {"tool_name": request.tool_name, "status": "ok", "result": output}
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"{type(exc).__name__}: {exc}") from exc
 
 
 @app.get("/metrics")

@@ -4,11 +4,16 @@ from __future__ import annotations
 
 from agentops_foundry.agents.data_analyst import create_sample_analytics_db
 from agentops_foundry.mcp_hub.server import (
+    analyze_contract_clauses,
+    correlate_sre_incident_logs,
     execute_sqlite_query,
     get_registered_tools_metadata,
     inspect_python_ast,
     inspect_sqlite_schema,
+    invoke_registered_tool,
+    scan_code_security_owasp,
     search_research_corpus,
+    simulate_finops_arbitrage,
     verify_claim_grounding,
 )
 from agentops_foundry.models import AgentDomain, TaskComplexity
@@ -56,6 +61,10 @@ def test_fastmcp_registered_tools_and_ast_inspector() -> None:
         "verify_claim_grounding",
         "inspect_sqlite_schema",
         "execute_sqlite_query",
+        "scan_code_security_owasp",
+        "analyze_contract_clauses",
+        "correlate_sre_incident_logs",
+        "simulate_finops_arbitrage",
     }
 
     bad_code = "def avg(vals, acc=[]):\n    return sum(vals) / len(vals)\n"
@@ -64,6 +73,28 @@ def test_fastmcp_registered_tools_and_ast_inspector() -> None:
     assert ast_report["function_count"] == 1
     assert any("mutable_default_argument" in b for b in ast_report["potential_bugs"])
     assert any("unguarded_division" in b for b in ast_report["potential_bugs"])
+
+
+def test_enterprise_mcp_tools_and_dispatcher() -> None:
+    sec = scan_code_security_owasp(
+        'API_KEY = "sk-live-secret-11223344"\n'
+        'cur.execute(f"SELECT * FROM t WHERE id={x}")\n'
+    )
+    assert sec["vulnerability_count"] == 2
+    assert "os.environ.get" in sec["auto_patched_code"]
+
+    legal = analyze_contract_clauses("Vendor accepts unlimited liability.")
+    assert legal["flagged_count"] == 1
+    assert legal["overall_risk_score"] >= 20
+
+    sre = correlate_sre_incident_logs("ERROR ConnectionPoolExhausted 2200ms\nCRITICAL OOMKilled")
+    assert len(sre["remediation_commands"]) >= 2
+
+    fin = simulate_finops_arbitrage(monthly_requests=100000, current_model="gpt-4o")
+    assert fin["annual_savings_usd"] > 0
+
+    dispatched = invoke_registered_tool("inspect_python_ast", {"source_code": "def f():\n    return 1\n"})
+    assert dispatched["valid_syntax"] is True
 
 
 def test_corpus_search_and_grounding_verifier() -> None:

@@ -81,6 +81,58 @@ class MultiProviderRouter:
         "paper",
         "whitepaper",
     }
+    SECOPS_KEYWORDS: ClassVar[set[str]] = {
+        "owasp",
+        "cwe",
+        "vulnerability",
+        "vulnerabilities",
+        "secops",
+        "injection",
+        "hardcoded",
+        "secret",
+        "cvss",
+        "soc2",
+        "security",
+    }
+    CONTRACT_KEYWORDS: ClassVar[set[str]] = {
+        "contract",
+        "msa",
+        "redline",
+        "indemnify",
+        "indemnification",
+        "liability",
+        "renewal",
+        "clause",
+        "legal",
+        "agreement",
+    }
+    SRE_KEYWORDS: ClassVar[set[str]] = {
+        "oomkilled",
+        "connectionpoolexhausted",
+        "deadlockdetected",
+        "kubectl",
+        "postmortem",
+        "sre",
+        "mttr",
+        "outage",
+        "cascade",
+    }
+    FINOPS_KEYWORDS: ClassVar[set[str]] = {
+        "finops",
+        "arbitrage",
+        "roi",
+        "spend",
+        "gpt-4o",
+        "cfo",
+        "savings",
+        "budget",
+    }
+    SWARM_KEYWORDS: ClassVar[set[str]] = {
+        "swarm",
+        "autopilot",
+        "orchestrator",
+        "dossier",
+    }
     HIGH_COMPLEXITY_HINTS: ClassVar[set[str]] = {
         "multi-agent",
         "self-healing",
@@ -99,6 +151,11 @@ class MultiProviderRouter:
         "traceback",
         "chart",
         "regression",
+        "owasp",
+        "redline",
+        "postmortem",
+        "arbitrage",
+        "swarm",
     }
 
     # Comparable commercial blended price per 1K tokens for savings reporting
@@ -110,6 +167,11 @@ class MultiProviderRouter:
             AgentDomain.CODE_FIX: len(tokens & self.CODE_KEYWORDS),
             AgentDomain.DATA_ANALYST: len(tokens & self.DATA_KEYWORDS),
             AgentDomain.DEEP_RESEARCH: len(tokens & self.RESEARCH_KEYWORDS),
+            AgentDomain.SECOPS_SENTINEL: len(tokens & self.SECOPS_KEYWORDS),
+            AgentDomain.CONTRACT_REDLINE: len(tokens & self.CONTRACT_KEYWORDS),
+            AgentDomain.SRE_INCIDENT: len(tokens & self.SRE_KEYWORDS),
+            AgentDomain.FINOPS_ARBITRAGE: len(tokens & self.FINOPS_KEYWORDS),
+            AgentDomain.SWARM_AUTOPILOT: len(tokens & self.SWARM_KEYWORDS),
         }
         best_domain = max(scores, key=lambda d: scores[d])
         if scores[best_domain] == 0:

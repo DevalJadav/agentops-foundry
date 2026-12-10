@@ -12,6 +12,13 @@ from typing import Any
 from agentops_foundry.agents.code_fix import CodeFixAgent
 from agentops_foundry.agents.data_analyst import DataAnalystAgent, create_sample_analytics_db
 from agentops_foundry.agents.deep_research import DeepResearchAgent
+from agentops_foundry.agents.enterprise import (
+    ContractRedlineAgent,
+    FinOpsArbitrageAgent,
+    NexusSwarmOrchestrator,
+    SecOpsSentinelAgent,
+    SREIncidentAgent,
+)
 from agentops_foundry.mcp_hub.server import (
     get_registered_tools_metadata,
     inspect_python_ast,
@@ -19,8 +26,13 @@ from agentops_foundry.mcp_hub.server import (
 from agentops_foundry.models import (
     AgentDomain,
     CodeFixRequest,
+    ContractRedlineRequest,
     DataAnalysisRequest,
+    FinOpsArbitrageRequest,
     ResearchRequest,
+    SecOpsScanRequest,
+    SREIncidentRequest,
+    SwarmAutopilotRequest,
     TaskComplexity,
 )
 from agentops_foundry.router.gateway import MultiProviderRouter
@@ -38,7 +50,7 @@ class EvalCaseResult:
 
 
 def run_benchmark_suite(output_dir: str | Path | None = None) -> dict[str, Any]:
-    """Execute all 15 deterministic benchmark scenarios and persist JSON + Markdown reports."""
+    """Execute all 20 deterministic benchmark scenarios and persist JSON + Markdown reports."""
     reports_dir = Path(output_dir) if output_dir else Path.cwd() / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)
 
@@ -46,6 +58,11 @@ def run_benchmark_suite(output_dir: str | Path | None = None) -> dict[str, Any]:
     code_agent = CodeFixAgent(router)
     research_agent = DeepResearchAgent(router)
     data_agent = DataAnalystAgent(router)
+    secops_agent = SecOpsSentinelAgent(router)
+    contract_agent = ContractRedlineAgent(router)
+    sre_agent = SREIncidentAgent(router)
+    finops_agent = FinOpsArbitrageAgent(router)
+    swarm_orchestrator = NexusSwarmOrchestrator(router)
 
     results: list[EvalCaseResult] = []
 
@@ -91,12 +108,12 @@ def run_benchmark_suite(output_dir: str | Path | None = None) -> dict[str, Any]:
     t0 = time.perf_counter()
     tools = get_registered_tools_metadata()
     ast_res = inspect_python_ast("def bad(x, items=[]):\n    return x / len(items)\n")
-    ok3 = len(tools) == 6 and len(ast_res["potential_bugs"]) >= 2
+    ok3 = len(tools) == 10 and len(ast_res["potential_bugs"]) >= 2
     results.append(
         EvalCaseResult(
             case_id="MCP-01",
             subsystem="Router & MCP Hub",
-            description="FastMCP hub registers 6 tools and AST detector flags bugs",
+            description="FastMCP hub registers 10 tools and AST detector flags bugs",
             passed=ok3,
             latency_ms=round((time.perf_counter() - t0) * 1000, 2),
             cost_usd=0.0,
@@ -208,6 +225,123 @@ def run_benchmark_suite(output_dir: str | Path | None = None) -> dict[str, Any]:
                     details=f"attempts={res.attempts_taken}, healed={res.healed_from_error}, rows={len(res.result_rows)}",
                 )
             )
+
+    # --- Subsystems 5–8 + Swarm Autopilot (5 cases) ---
+    with tempfile.TemporaryDirectory(prefix="agentops_eval_ent_") as ent_dir:
+        ent_path = Path(ent_dir)
+
+        sec_res = secops_agent.run(
+            SecOpsScanRequest(
+                source_code=(
+                    'import subprocess\n'
+                    'SECRET_KEY = "sk-live-secret-99887766"\n'
+                    'def run(cur, uid, arg):\n'
+                    '    cur.execute(f"SELECT * FROM u WHERE id={uid}")\n'
+                    '    subprocess.run(arg, shell=True)\n'
+                ),
+            ),
+            reports_dir=ent_path,
+        )
+        results.append(
+            EvalCaseResult(
+                case_id="SEC-01",
+                subsystem="SecOps Sentinel",
+                description="OWASP CWE scan detects & auto-patches secrets/SQLi/CMDi",
+                passed=(
+                    sec_res.vulnerability_count >= 3
+                    and sec_res.security_score_after == 100
+                    and sec_res.syntax_verified
+                ),
+                latency_ms=round(sec_res.trace.total_duration_ms, 2),
+                cost_usd=sec_res.routing.cost_usd,
+                details=f"score={sec_res.security_score_before}->{sec_res.security_score_after}, fixed={sec_res.vulnerability_count}",
+            )
+        )
+
+        leg_res = contract_agent.run(
+            ContractRedlineRequest(
+                contract_text=(
+                    "Vendor agrees to unlimited liability. Provider assigns all pre-existing intellectual property. "
+                    "Agreement shall automatically renew for successive 3-year terms unless 90 days prior written notice."
+                )
+            ),
+            reports_dir=ent_path,
+        )
+        results.append(
+            EvalCaseResult(
+                case_id="LEG-01",
+                subsystem="Contract Redliner",
+                description="B2B contract review flags predatory clauses & drafts counter-redlines",
+                passed=leg_res.flagged_count >= 3 and leg_res.overall_risk_score >= 60,
+                latency_ms=round(leg_res.trace.total_duration_ms, 2),
+                cost_usd=leg_res.routing.cost_usd,
+                details=f"risk={leg_res.overall_risk_score} ({leg_res.risk_level}), redlines={leg_res.flagged_count}",
+            )
+        )
+
+        sre_res = sre_agent.run(
+            SREIncidentRequest(
+                log_text=(
+                    "ERROR ConnectionPoolExhausted latency 2200ms\n"
+                    "CRITICAL OOMKilled pod/api-gateway\n"
+                    "ERROR 502 Bad Gateway timeout 3100ms\n"
+                )
+            ),
+            reports_dir=ent_path,
+        )
+        results.append(
+            EvalCaseResult(
+                case_id="SRE-01",
+                subsystem="SRE Commander",
+                description="Correlates incident logs into root cause chart & kubectl/SQL runbooks",
+                passed=(
+                    len(sre_res.remediation_commands) >= 2
+                    and sre_res.chart_base64.startswith("data:image/png;base64,")
+                ),
+                latency_ms=round(sre_res.trace.total_duration_ms, 2),
+                cost_usd=sre_res.routing.cost_usd,
+                details=f"root_cause={sre_res.root_cause[:36]}, cmds={len(sre_res.remediation_commands)}",
+            )
+        )
+
+        fin_res = finops_agent.run(
+            FinOpsArbitrageRequest(monthly_requests=400000, current_model="gpt-4o"),
+            reports_dir=ent_path,
+        )
+        results.append(
+            EvalCaseResult(
+                case_id="FIN-01",
+                subsystem="FinOps Arbitrage",
+                description="Simulates 3-tier zero-COGS LLM arbitrage & generates CFO proposal",
+                passed=fin_res.annual_savings_usd > 10000 and fin_res.savings_pct >= 80.0,
+                latency_ms=round(fin_res.trace.total_duration_ms, 2),
+                cost_usd=fin_res.routing.cost_usd,
+                details=f"annual_savings=${fin_res.annual_savings_usd:,.2f}, reduction={fin_res.savings_pct}%",
+            )
+        )
+
+        swm_res = swarm_orchestrator.run(
+            SwarmAutopilotRequest(
+                mission_objective="Launch readiness verification across security, AST, FinOps, and citation grounding.",
+            ),
+            reports_dir=ent_path,
+        )
+        results.append(
+            EvalCaseResult(
+                case_id="SWM-01",
+                subsystem="Swarm Autopilot",
+                description="Coordinates 5-agent DAG mission & emits verified HTML5 dossier",
+                passed=(
+                    len(swm_res.stages) == 5
+                    and swm_res.syntax_verified
+                    and swm_res.security_score_after == 100
+                    and swm_res.grounding_score == 1.0
+                ),
+                latency_ms=round(swm_res.trace.total_duration_ms, 2),
+                cost_usd=swm_res.routing.cost_usd,
+                details=f"stages={len(swm_res.stages)}, sec={swm_res.security_score_after}, grd={swm_res.grounding_score}",
+            )
+        )
 
     total_cases = len(results)
     passed_cases = sum(1 for r in results if r.passed)

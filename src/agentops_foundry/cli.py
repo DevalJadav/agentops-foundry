@@ -183,7 +183,7 @@ def cmd_eval(reports_dir: Path) -> int:
     from evals.run_evals import run_benchmark_suite
 
     summary = run_benchmark_suite(output_dir=reports_dir)
-    table = Table(title="AgentOps Foundry Quantitative Benchmark (15 Cases)")
+    table = Table(title="AgentOps Foundry Quantitative Benchmark (20 Cases)")
     table.add_column("Subsystem", style="cyan")
     table.add_column("Passed", justify="right")
     table.add_column("Total", justify="right")
@@ -250,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    demo_p = sub.add_parser("demo", help="Run all 4 agent subsystems end-to-end")
+    demo_p = sub.add_parser("demo", help="Run all agent subsystems end-to-end")
     demo_p.add_argument(
         "--drive-only",
         action="store_true",
@@ -258,7 +258,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     demo_p.add_argument("--folder-id", default=DEFAULT_DRIVE_FOLDER_ID)
 
-    eval_p = sub.add_parser("eval", help="Run the 15-case benchmark evaluation suite")
+    eval_p = sub.add_parser("eval", help="Run the 20-case benchmark evaluation suite")
     eval_p.add_argument(
         "--drive-only",
         action="store_true",

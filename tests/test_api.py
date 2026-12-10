@@ -18,14 +18,16 @@ def test_health_and_mcp_tools_endpoints() -> None:
     mcp_tools = client.get("/mcp/tools")
     assert mcp_tools.status_code == 200
     payload = mcp_tools.json()
-    assert payload["tool_count"] == 6
+    assert payload["tool_count"] == 10
 
 
 def test_saas_dashboard_serves_html() -> None:
     resp = client.get("/")
     assert resp.status_code == 200
     assert "AgentOps Cloud" in resp.text
+    assert "AgentOps Sovereign OS" in resp.text
     assert "/studio/csv-report" in resp.text
+    assert "/studio/swarm-autopilot" in resp.text
 
 
 def test_route_and_agent_endpoints(tmp_path) -> None:
@@ -180,3 +182,82 @@ def test_commercial_billing_paywall_webhook_and_studio(tmp_path, monkeypatch) ->
     assert audit_resp.status_code == 200
     assert audit_resp.json()["result"]["grounding_score"] == 1.0
     assert audit_resp.json()["result"]["rejected_claims_count"] >= 1
+
+
+def test_enterprise_agents_swarm_and_mcp_invoke(tmp_path, monkeypatch) -> None:
+    isolated_billing = SaaSBillingEngine(tmp_path / "ent_billing.db")
+    monkeypatch.setattr(api_module, "_billing_engine", isolated_billing)
+    monkeypatch.setattr(api_module, "_reports_dir", tmp_path)
+
+    # 1. OWASP SecOps Sentinel auto-patch
+    sec_resp = client.post(
+        "/studio/secops-audit",
+        json={
+            "source_code": (
+                'import subprocess\nSTRIPE_KEY = "sk-live-secret-998877"\n'
+                'def q(c, uid):\n    c.execute(f"SELECT * FROM u WHERE id={uid}")\n'
+                '    subprocess.run("ls", shell=True)\n'
+            ),
+            "api_key": "sk_agency_demo_03",
+        },
+    )
+    assert sec_resp.status_code == 200
+    sec_data = sec_resp.json()
+    assert sec_data["vulnerability_count"] >= 3
+    assert sec_data["security_score_after"] == 100
+    assert sec_data["syntax_verified"] is True
+
+    # 2. B2B Contract Redline Negotiator
+    leg_resp = client.post(
+        "/studio/contract-redline",
+        json={
+            "contract_text": (
+                "Vendor accepts unlimited liability. Provider assigns all pre-existing intellectual property. "
+                "Invoices payable Net 90."
+            ),
+            "api_key": "sk_agency_demo_03",
+        },
+    )
+    assert leg_resp.status_code == 200
+    assert leg_resp.json()["flagged_count"] == 3
+
+    # 3. SRE Incident Commander
+    sre_resp = client.post(
+        "/studio/sre-incident",
+        json={
+            "log_text": "ERROR ConnectionPoolExhausted 1900ms\nCRITICAL OOMKilled pod/api",
+            "api_key": "sk_agency_demo_03",
+        },
+    )
+    assert sre_resp.status_code == 200
+    assert len(sre_resp.json()["remediation_commands"]) >= 2
+
+    # 4. FinOps Arbitrage Architect
+    fin_resp = client.post(
+        "/studio/finops-arbitrage",
+        json={"monthly_requests": 250000, "current_model": "gpt-4o", "api_key": "sk_agency_demo_03"},
+    )
+    assert fin_resp.status_code == 200
+    assert fin_resp.json()["annual_savings_usd"] > 5000
+
+    # 5. Nexus 5-Agent Swarm Autopilot
+    swm_resp = client.post(
+        "/studio/swarm-autopilot",
+        json={"api_key": "sk_agency_demo_03"},
+    )
+    assert swm_resp.status_code == 200
+    swm_data = swm_resp.json()
+    assert len(swm_data["stages"]) == 5
+    assert swm_data["security_score_after"] == 100
+    assert swm_data["grounding_score"] == 1.0
+
+    # 6. Interactive FastMCP Tool Playground invocation
+    inv_resp = client.post(
+        "/mcp/invoke",
+        json={
+            "tool_name": "simulate_finops_arbitrage",
+            "arguments": {"monthly_requests": 100000, "current_model": "gpt-4o"},
+        },
+    )
+    assert inv_resp.status_code == 200
+    assert inv_resp.json()["result"]["annual_savings_usd"] > 0

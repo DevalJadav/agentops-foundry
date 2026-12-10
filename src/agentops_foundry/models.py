@@ -19,6 +19,11 @@ class AgentDomain(StrEnum):
     CODE_FIX = "CODE_FIX"
     DEEP_RESEARCH = "DEEP_RESEARCH"
     DATA_ANALYST = "DATA_ANALYST"
+    SECOPS_SENTINEL = "SECOPS_SENTINEL"
+    CONTRACT_REDLINE = "CONTRACT_REDLINE"
+    SRE_INCIDENT = "SRE_INCIDENT"
+    FINOPS_ARBITRAGE = "FINOPS_ARBITRAGE"
+    SWARM_AUTOPILOT = "SWARM_AUTOPILOT"
 
 
 class RoutingDecision(BaseModel):
@@ -240,4 +245,182 @@ class CustomCitationAuditRequest(BaseModel):
     api_key: str = Field(default="sk_pro_demo_02")
     byok_provider: str | None = None
     byok_api_key: str | None = None
+
+
+class SecurityFinding(BaseModel):
+    rule_id: str
+    cwe_id: str
+    severity: str
+    cvss_score: float = Field(ge=0.0, le=10.0)
+    line: int = Field(ge=1)
+    snippet: str
+    remediation: str
+
+
+class SecOpsScanRequest(BaseModel):
+    source_code: str = Field(min_length=5)
+    filename: str = "service_app.py"
+    agency_name: str = "AgentOps Sovereign OS"
+    client_name: str = "Enterprise Security Review"
+    brand_color: str = "#06b6d4"
+    api_key: str = "sk_agency_demo_03"
+    byok_provider: str | None = None
+    byok_api_key: str | None = None
+
+
+class SecOpsScanResult(BaseModel):
+    filename: str
+    security_score_before: int = Field(ge=0, le=100)
+    security_score_after: int = Field(ge=0, le=100)
+    vulnerability_count: int = Field(ge=0)
+    findings: list[SecurityFinding]
+    auto_patched_code: str
+    patch_diff: str
+    syntax_verified: bool
+    soc2_certificate_html: str
+    soc2_certificate_path: str
+    routing: RoutingDecision
+    trace: ExecutionTrace
+    tenant: TenantAccount | None = None
+
+
+class ContractClauseFlag(BaseModel):
+    category: str
+    severity: str
+    risk_weight: int = Field(ge=0)
+    original_excerpt: str
+    redline_replacement: str
+    negotiation_leverage: str
+
+
+class ContractRedlineRequest(BaseModel):
+    contract_text: str = Field(min_length=15)
+    counterparty_name: str = "Apex Vendor Corp"
+    agency_name: str = "AgentOps LegalOps"
+    brand_color: str = "#10b981"
+    api_key: str = "sk_agency_demo_03"
+    byok_provider: str | None = None
+    byok_api_key: str | None = None
+
+
+class ContractRedlineResult(BaseModel):
+    counterparty_name: str
+    overall_risk_score: int = Field(ge=0, le=100)
+    risk_level: str
+    flagged_count: int = Field(ge=0)
+    flagged_clauses: list[ContractClauseFlag]
+    redlined_contract_text: str
+    html_dossier: str
+    html_dossier_path: str
+    routing: RoutingDecision
+    trace: ExecutionTrace
+    tenant: TenantAccount | None = None
+
+
+class SREIncidentRequest(BaseModel):
+    log_text: str = Field(min_length=10)
+    service_name: str = "agentops-api-prod"
+    agency_name: str = "AgentOps SRE Command"
+    api_key: str = "sk_agency_demo_03"
+    byok_provider: str | None = None
+    byok_api_key: str | None = None
+
+
+class SREIncidentResult(BaseModel):
+    service_name: str
+    total_log_lines: int = Field(ge=0)
+    error_line_count: int = Field(ge=0)
+    root_cause: str
+    signature_counts: dict[str, int]
+    cascade_timeline: list[str]
+    anomaly_metrics: dict[str, Any]
+    remediation_commands: list[str]
+    chart_base64: str
+    postmortem_html: str
+    postmortem_html_path: str
+    routing: RoutingDecision
+    trace: ExecutionTrace
+    tenant: TenantAccount | None = None
+
+
+class FinOpsArbitrageRequest(BaseModel):
+    monthly_requests: int = Field(default=250000, ge=1000)
+    avg_input_tokens: int = Field(default=1800, ge=50)
+    avg_output_tokens: int = Field(default=600, ge=20)
+    current_model: str = "gpt-4o"
+    cache_hit_ratio: float = Field(default=0.28, ge=0.05, le=0.65)
+    client_name: str = "Enterprise Engineering"
+    agency_name: str = "AgentOps FinOps Studio"
+    api_key: str = "sk_agency_demo_03"
+    byok_provider: str | None = None
+    byok_api_key: str | None = None
+
+
+class FinOpsArbitrageResult(BaseModel):
+    current_model: str
+    monthly_requests: int
+    current_monthly_usd: float
+    optimized_monthly_usd: float
+    monthly_savings_usd: float
+    annual_savings_usd: float
+    savings_pct: float
+    tier_allocation: list[dict[str, Any]]
+    chart_base64: str
+    cfo_proposal_html: str
+    cfo_proposal_path: str
+    routing: RoutingDecision
+    trace: ExecutionTrace
+    tenant: TenantAccount | None = None
+
+
+class SwarmAutopilotRequest(BaseModel):
+    mission_objective: str = Field(
+        default="Harden release candidate: patch security holes, verify tests, optimize LLM FinOps cost, and compile boardroom dossier.",
+        min_length=5,
+    )
+    source_code: str = (
+        'API_KEY = "sk-live-secret-99887766"\n'
+        "def fetch_user(cursor, user_id):\n"
+        '    cursor.execute(f"SELECT * FROM users WHERE id = {user_id}")\n'
+        "    return cursor.fetchall()\n"
+    )
+    monthly_requests: int = Field(default=250000, ge=1000)
+    current_model: str = "gpt-4o"
+    agency_name: str = "AgentOps Sovereign OS"
+    client_name: str = "Global Launch Readiness"
+    api_key: str = "sk_agency_demo_03"
+    byok_provider: str | None = None
+    byok_api_key: str | None = None
+
+
+class SwarmStageOutput(BaseModel):
+    stage_id: str
+    agent_name: str
+    status: str
+    duration_ms: float
+    summary: str
+    metrics: dict[str, Any] = Field(default_factory=dict)
+
+
+class SwarmAutopilotResult(BaseModel):
+    mission_objective: str
+    stages: list[SwarmStageOutput]
+    security_score_before: int
+    security_score_after: int
+    vulnerability_count: int
+    syntax_verified: bool
+    annual_savings_usd: float
+    grounding_score: float
+    patch_diff: str
+    executive_dossier_html: str
+    executive_dossier_path: str
+    routing: RoutingDecision
+    trace: ExecutionTrace
+    tenant: TenantAccount | None = None
+
+
+class MCPToolInvokeRequest(BaseModel):
+    tool_name: str
+    arguments: dict[str, Any] = Field(default_factory=dict)
+
 
