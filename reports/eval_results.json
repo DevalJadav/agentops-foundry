@@ -1,0 +1,170 @@
+{
+  "total_cases": 15,
+  "passed_cases": 15,
+  "pass_rate_pct": 100.0,
+  "avg_latency_ms": 1761.06,
+  "total_cost_usd": 0.0,
+  "subsystem_summary": {
+    "Router & MCP Hub": {
+      "passed": 3,
+      "total": 3,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 6.08
+    },
+    "Code-Fix Agent": {
+      "passed": 5,
+      "total": 5,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 5080.39
+    },
+    "Deep Research Agent": {
+      "passed": 4,
+      "total": 4,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 70.37
+    },
+    "Data Analyst Agent": {
+      "passed": 3,
+      "total": 3,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 238.09
+    }
+  },
+  "cases": [
+    {
+      "case_id": "RTR-01",
+      "subsystem": "Router & MCP Hub",
+      "description": "Low-complexity prompt routes to local-free-fast at $0.00",
+      "passed": true,
+      "latency_ms": 0.29,
+      "cost_usd": 0.0,
+      "details": "provider=local-free-fast, complexity=LOW"
+    },
+    {
+      "case_id": "RTR-02",
+      "subsystem": "Router & MCP Hub",
+      "description": "Primary failure triggers automatic zero-cost fallback chain",
+      "passed": true,
+      "latency_ms": 0.05,
+      "cost_usd": 0.0,
+      "details": "fallback=True, selected=local-free-fast"
+    },
+    {
+      "case_id": "MCP-01",
+      "subsystem": "Router & MCP Hub",
+      "description": "FastMCP hub registers 6 tools and AST detector flags bugs",
+      "passed": true,
+      "latency_ms": 17.89,
+      "cost_usd": 0.0,
+      "details": "tools=6, bugs=3"
+    },
+    {
+      "case_id": "FIX-01",
+      "subsystem": "Code-Fix Agent",
+      "description": "Autonomous AST+pytest repair on `discount_calculator`",
+      "passed": true,
+      "latency_ms": 7364.61,
+      "cost_usd": 0.0,
+      "details": "passed=True, iterations=2"
+    },
+    {
+      "case_id": "FIX-02",
+      "subsystem": "Code-Fix Agent",
+      "description": "Autonomous AST+pytest repair on `token_bucket`",
+      "passed": true,
+      "latency_ms": 5313.32,
+      "cost_usd": 0.0,
+      "details": "passed=True, iterations=2"
+    },
+    {
+      "case_id": "FIX-03",
+      "subsystem": "Code-Fix Agent",
+      "description": "Autonomous AST+pytest repair on `json_sanitizer`",
+      "passed": true,
+      "latency_ms": 3565.09,
+      "cost_usd": 0.0,
+      "details": "passed=True, iterations=1"
+    },
+    {
+      "case_id": "FIX-04",
+      "subsystem": "Code-Fix Agent",
+      "description": "Autonomous AST+pytest repair on `retry_backoff`",
+      "passed": true,
+      "latency_ms": 3652.36,
+      "cost_usd": 0.0,
+      "details": "passed=True, iterations=1"
+    },
+    {
+      "case_id": "FIX-05",
+      "subsystem": "Code-Fix Agent",
+      "description": "Autonomous AST+pytest repair on `metric_aggregator`",
+      "passed": true,
+      "latency_ms": 5506.55,
+      "cost_usd": 0.0,
+      "details": "passed=True, iterations=2"
+    },
+    {
+      "case_id": "RES-01",
+      "subsystem": "Deep Research Agent",
+      "description": "Research + critic (without hallucination injection)",
+      "passed": true,
+      "latency_ms": 70.64,
+      "cost_usd": 0.0,
+      "details": "grounding=1.00, revisions=1, rejected_pruned=0"
+    },
+    {
+      "case_id": "RES-02",
+      "subsystem": "Deep Research Agent",
+      "description": "Research + critic (with hallucination injection)",
+      "passed": true,
+      "latency_ms": 70.41,
+      "cost_usd": 0.0,
+      "details": "grounding=1.00, revisions=2, rejected_pruned=1"
+    },
+    {
+      "case_id": "RES-03",
+      "subsystem": "Deep Research Agent",
+      "description": "Research + critic (without hallucination injection)",
+      "passed": true,
+      "latency_ms": 69.86,
+      "cost_usd": 0.0,
+      "details": "grounding=1.00, revisions=1, rejected_pruned=0"
+    },
+    {
+      "case_id": "RES-04",
+      "subsystem": "Deep Research Agent",
+      "description": "Research + critic (with hallucination injection)",
+      "passed": true,
+      "latency_ms": 70.56,
+      "cost_usd": 0.0,
+      "details": "grounding=1.00, revisions=2, rejected_pruned=1"
+    },
+    {
+      "case_id": "DAT-01",
+      "subsystem": "Data Analyst Agent",
+      "description": "SQL traceback self-healing & chart: Compare average agent latency and total toke",
+      "passed": true,
+      "latency_ms": 280.49,
+      "cost_usd": 0.0,
+      "details": "attempts=3, healed=True, rows=4"
+    },
+    {
+      "case_id": "DAT-02",
+      "subsystem": "Data Analyst Agent",
+      "description": "SQL traceback self-healing & chart: Show deployment uptime and error rate across",
+      "passed": true,
+      "latency_ms": 217.97,
+      "cost_usd": 0.0,
+      "details": "attempts=2, healed=True, rows=5"
+    },
+    {
+      "case_id": "DAT-03",
+      "subsystem": "Data Analyst Agent",
+      "description": "SQL traceback self-healing & chart: Analyze incident count and average MTTR minu",
+      "passed": true,
+      "latency_ms": 215.82,
+      "cost_usd": 0.0,
+      "details": "attempts=2, healed=True, rows=3"
+    }
+  ]
+}

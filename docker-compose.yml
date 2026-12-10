@@ -1,0 +1,10 @@
+services:
+  agentops-cloud:
+    image: agentops-cloud:latest
+    build: .
+    container_name: agentops-cloud
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./reports:/app/reports
+    restart: unless-stopped
